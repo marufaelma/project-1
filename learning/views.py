@@ -1,6 +1,9 @@
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
+from django.http import Http404
 from django.shortcuts import redirect, render
+from django.urls import reverse
+from .models import QuizQuestion
 
 COURSES = [
     ('Algebra foundations', 'Beginner', 'Build confidence with expressions, equations, and patterns.'),
@@ -24,9 +27,41 @@ def lessons(request):
 
 
 def quiz(request):
-    tried = request.method == 'POST'
-    correct = tried and request.POST.get('answer', '').strip() == '12'
-    return render(request, 'learning/quiz.html', {'tried': tried, 'correct': correct})
+    questions = [
+        {
+            'id': f'saved-{question.pk}',
+            'topic': question.topic,
+            'question_text': question.question_text,
+            'correct_answer': question.correct_answer,
+            'admin_change_url': reverse(
+                'admin:learning_quizquestion_change', args=[question.pk]
+            ),
+        }
+        for question in QuizQuestion.objects.filter(is_active=True)
+    ]
+    result_question_id = None
+    correct = None
+
+    if request.method == 'POST':
+        question_id = request.POST.get('question_id')
+        question = next(
+            (item for item in questions if item['id'] == question_id),
+            None,
+        )
+        if question is None:
+            raise Http404
+
+        result_question_id = question['id']
+        correct = (
+            request.POST.get('answer', '').strip().casefold()
+            == question['correct_answer'].strip().casefold()
+        )
+
+    return render(request, 'learning/quiz.html', {
+        'questions': questions,
+        'result_question_id': result_question_id,
+        'correct': correct,
+    })
 
 
 def about(request):

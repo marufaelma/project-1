@@ -17,4 +17,4 @@
     </div><a class="quiet" href="{% url 'courses' %}">View all courses &rarr;</a>
 </div><div class="grid">{% for course in courses %}<article>
     <span class="icon">{% if forloop.counter == 1 %}fx{% elif forloop.counter == 2 %}triangle{% else %}%{% endif %}</span><small>{{ course.1 }}</small><h3>{{ course.0 }}</h3><p>{{ course.2 }}</p><a href="{% url 'lessons' %}">Start learning &rarr;</a></article>{% endfor %}</div></section>
-<section class="cta"><h2>Your next “aha!” moment<br>could be one lesson away.</h2><a class="button light" href="{% url 'signup' %}">Start learning free &rarr;</a></section>{% endblock %}
+<section class="cta"><h2>Your next happy moment<br>could be one lesson away.</h2><a class="button light" href="{% url 'signup' %}">Start learning free &rarr;</a></section>{% endblock %}
