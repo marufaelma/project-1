@@ -24,7 +24,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # Production secrets and settings are supplied by the hosting environment.
-DEBUG = os.environ.get('DEBUG', 'true').strip().lower() in {'true', '1', 'yes'}
+debug_default = 'false' if os.environ.get('RENDER_EXTERNAL_HOSTNAME') else 'true'
+DEBUG = os.environ.get('DEBUG', debug_default).strip().lower() in {'true', '1', 'yes'}
 SECRET_KEY = os.environ.get('SECRET_KEY')
 if not SECRET_KEY:
     if not DEBUG:
